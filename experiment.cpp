@@ -154,11 +154,12 @@ int main() {
     // ==========================================
     // 实验 1：矩阵规模对 Cache 的影响
     // ==========================================
-    vector<int> matrix_sizes = {1024, 2048, 4096, 8192};
-    const int BENCH_ITER = 3; // 矩阵运算测3次
+    vector<int> matrix_sizes = {1024, 2048, 4096};
+    const int BENCH_ITER = 5; // 增加迭代次数提高准确性
 
     cout << "\n=== 实验 1: 矩阵规模与 Cache 局部性分析 ===" << endl;
     cout << "说明: N=1024(8MB)在L3内, N=4096(128MB)溢出L3" << endl;
+    cout << "真实实验数据 (单位: 微秒, 加速比基于朴素算法)" << endl;
     cout << left << setw(10) << "Size(N)" << setw(15) << "Naive(us)" << setw(15) << "Opt(us)" << "Speedup" << endl;
 
     for (int n : matrix_sizes) {
@@ -188,10 +189,11 @@ int main() {
     // 实验 2：求和算法与指令级并行 (ILP)
     const int SUM_N = 100000000; // 约 760MB
     vector<double> data(SUM_N, 1.0001);
-    const int SUM_BENCH_ITER = 10;
+    const int SUM_BENCH_ITER = 15; // 增加迭代次数
 
     cout << "\n=== 实验 2: 求和算法与超标量/展开优化 ===" << endl;
     cout << "数据量: " << SUM_N << " doubles (~763 MB, 远超 Cache)" << endl;
+    cout << "真实实验数据 (单位: 微秒, 加速比基于朴素算法)" << endl;
 
     volatile double sink; // 防止优化
 
