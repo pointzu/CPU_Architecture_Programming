@@ -10,7 +10,7 @@
 using namespace std;
 using namespace std::chrono;
 
-// 防止内联，确保我们测量的是函数逻辑本身，而不是被编译器合并
+// 防止内联，确保测量的是函数逻辑本身，而不是被编译器合并
 #ifdef _WIN32
     #define NOINLINE __declspec(noinline)
 #else
@@ -19,7 +19,6 @@ using namespace std::chrono;
 
 // ==========================================
 // 任务 1：矩阵向量乘法 (Cache 性能测试)
-// ==========================================
 
 // 1.1 朴素算法：列优先访问 (Stride-N 访问，Cache 不友好)
 NOINLINE
@@ -36,7 +35,7 @@ void matrix_vector_naive(const double* matrix, const double* vec, double* result
 // 1.2 优化算法：行优先访问 (连续内存访问，Cache 友好)
 NOINLINE
 void matrix_vector_optimized(const double* matrix, const double* vec, double* result, int n) {
-    // 初始化 result 为 0，因为我们要累加
+    // 初始化 result 为 0，因为要累加
     std::fill(result, result + n, 0.0);
 
     for (int i = 0; i < n; i++) {
@@ -50,7 +49,7 @@ void matrix_vector_optimized(const double* matrix, const double* vec, double* re
 
 // ==========================================
 // 任务 2：求和 (ILP 与 循环展开测试)
-// ==========================================
+
 
 // 2.1 朴素求和
 NOINLINE
@@ -89,7 +88,7 @@ double sum_unrolled_4(const double* data, int n) {
     return sum;
 }
 
-// 2.4 手动 8路循环展开 + SIMD 提示 (利用现代 CPU 向量单元)
+// 2.4 手动 8路循环展开 + SIMD 提示 
 NOINLINE
 double sum_unrolled_8_simd(const double* data, int n) {
     double sum = 0.0;
@@ -106,8 +105,7 @@ double sum_unrolled_8_simd(const double* data, int n) {
     return sum;
 }
 
-// 2.5 模板元编程 / 递归展开 (编译期优化思路)
-// 注意：这通常用于极小的固定大小数组，这里仅做演示，实际大数组仍需运行时循环
+// 2.5 模板元编程 / 递归展开
 template<int UnrollFactor>
 double sum_template(const double* data, int n) {
     double acc[UnrollFactor] = {0};
@@ -126,7 +124,6 @@ double sum_template(const double* data, int n) {
 
 // ==========================================
 // 辅助工具：高精度计时与基准测试
-// ==========================================
 
 // 运行多次取最小值，减少系统抖动误差
 template<typename Func, typename... Args>
@@ -134,7 +131,7 @@ double benchmark(int iterations, Func func, Args&&... args) {
     vector<long long> times;
     times.reserve(iterations);
 
-    // 暖机
+    // 预热
     func(std::forward<Args>(args)...);
 
     for (int i = 0; i < iterations; ++i) {
@@ -158,7 +155,7 @@ int main() {
     // 实验 1：矩阵规模对 Cache 的影响
     // ==========================================
     vector<int> matrix_sizes = {1024, 2048, 4096, 8192};
-    const int BENCH_ITER = 3; // 矩阵运算较慢，少测几次
+    const int BENCH_ITER = 3; // 矩阵运算测3次
 
     cout << "\n=== 实验 1: 矩阵规模与 Cache 局部性分析 ===" << endl;
     cout << "说明: N=1024(8MB)在L3内, N=4096(128MB)溢出L3" << endl;
@@ -189,8 +186,7 @@ int main() {
 
     // ==========================================
     // 实验 2：求和算法与指令级并行 (ILP)
-    // ==========================================
-    const int SUM_N = 100000000; // 1亿个数，约 760MB
+    const int SUM_N = 100000000; // 约 760MB
     vector<double> data(SUM_N, 1.0001);
     const int SUM_BENCH_ITER = 10;
 
@@ -218,11 +214,10 @@ int main() {
 
     // ==========================================
     // 实验 3：浮点数精度与顺序
-    // ==========================================
     cout << "\n=== 实验 3: 浮点数运算顺序对精度的影响 ===" << endl;
-    // 使用极小和极大的数混合，更容易暴露精度问题
-    vector<double> precision_data = {1e20, 1.0, -1e20, 1.0}; // 理想结果应为 2.0
-    // 重复填充以放大效应
+    // 使用极小和极大的数混合，使得结果很明显
+    vector<double> precision_data = {1e20, 1.0, -1e20, 1.0}; // 结果应为 2.0
+    // 重复填充以放大差距
     vector<double> large_prec_data;
     for(int i=0; i<100000; ++i) large_prec_data.insert(large_prec_data.end(), precision_data.begin(), precision_data.end());
 
@@ -233,6 +228,5 @@ int main() {
     cout << "朴素求和 (左结合): " << r_naive << " (误差: " << abs(r_naive - 200000.0) << ")" << endl;
     cout << "ILP 求和 (并行):   " << r_ilp << " (误差: " << abs(r_ilp - 200000.0) << ")" << endl;
     cout << "分析: 改变加法顺序会改变舍入误差的累积路径。" << endl;
-
     return 0;
 }
